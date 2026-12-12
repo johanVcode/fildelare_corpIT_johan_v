@@ -1,0 +1,28 @@
+Vagrant.configure("2") do |config|
+    config.vm.box = "oraclelinux/10"
+    config.vm.box_url = "https://oracle.github.io/vagrant-projects/boxes/oraclelinux/10.json"
+
+    config.vm.provider "virtualbox" do |vb|
+        vb.memory = 1024
+        vb.cpus = 1
+        vb.customize ["modifyvm", :id, "--nictype2", "virtio"]
+    end
+
+    config.vm.synced_folder ".", "/vagrant", disabled: true
+
+    config.vm.define "corpit-vm101-server" do |s|
+        s.vm.hostname = "corpit-vm101-server"
+        s.vm.network "private_network", ip: "192.168.56.11"
+    end
+
+    config.vm.define "corpit-vm102-client" do |s|
+        s.vm.hostname = "corpit-vm102-client"
+        s.vm.network "private_network", ip: "192.168.56.12"
+    end
+
+    config.vm.define "corpit-vm103-client" do |s|
+        s.vm.hostname = "corpit-vm103-client"
+        s.vm.network "private_network", ip: "192.168.56.13"
+    end
+
+end
