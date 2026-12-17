@@ -99,23 +99,34 @@ From the `vagrant\` folder on the host:
 **All three running:**
 ```
 $ vagrant status
-<!-- Johan: paste fresh output -->
+Current machine states:
+
+corpit-vm101-server       running (virtualbox)
+corpit-vm102-client       running (virtualbox)
+corpit-vm103-client       running (virtualbox)
 ```
 
-**Right IP on `eth1`** (on each VM):
+**Both network cards up, right IP on `eth1`** (on vm101):
 ```
-$ ip -br a show eth1
-<!-- Johan: paste fresh output from vm101 (and optionally vm102/vm103) -->
+$ ip -br a
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+eth0             UP             10.0.2.15/24 fd17:625c:f037:2:a00:27ff:fe6f:869a/64 fe80::a00:27ff:fe6f:869a/64
+eth1             UP             192.168.56.11/24 fe80::2be9:8763:5f04:fb1a/64
 ```
+`eth0` is Vagrant's NAT card, `eth1` is the host-only network with the IP from the Vagrantfile.
 
 **The VMs reach each other** (from the server):
 ```
 $ ping -c 5 192.168.56.12
-<!-- Johan: paste -->
+5 packets transmitted, 5 received, 0% packet loss, time 4027ms
+rtt min/avg/max/mdev = 0.640/0.925/1.123/0.159 ms
+
 $ ping -c 5 192.168.56.13
-<!-- Johan: paste -->
+5 packets transmitted, 5 received, 0% packet loss, time 4077ms
+rtt min/avg/max/mdev = 0.512/0.810/1.040/0.176 ms
 ```
-Result when I built it: 0 % packet loss to both clients.
+0 % packet loss to both clients, under 1 ms on average, and a low `mdev` (jitter), so the
+connection is stable.
 
 **Reproducible:** I ran `vagrant destroy` followed by `vagrant up`, and all three VMs came back
 identical. That proves the Vagrantfile alone is enough to rebuild the environment.
