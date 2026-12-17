@@ -136,3 +136,9 @@ That reminds me of 802.1X, which I know from networking: you must be identified 
 I used Claude (LLM) as a sounding board throughout. Where it contributed something concrete, it's
 marked in that file's own "LLM-användning" section. This README was drafted with the LLM from my
 own screenshots, commands and notes, then reviewed and edited by me.
+
+---
+
+>*"I don't claim to know everything there is about IT, but I can certainly share some knowledge."*
+>
+> Adapted from nuclear engineer Tyler. Folse, who says it about nuclear power.
