@@ -110,9 +110,14 @@ Things I saw and chose not to fix, because this is a lab, not production:
 | Limit | Why it matters | In production I would |
 |---|---|---|
 | The share lives on the server's OS disk (`df` shows **32G**, the whole root disk) | Clients filling the share would fill the server's OS disk, and its services would stop | Give the share its own disk (or a quota) |
-| `sec=sys`: the server trusts the client's IP | Anyone who can fake an IP on the network gets in | Kerberos (`sec=krb5`) |
+| `sec=sys`: the server trusts the client's IP | Anyone who can fake an IP on the network gets in | Make clients prove who they are (see note below) |
 | The server can write to the share | The task requires it | Remove it: the server should only offer the storage |
 | rpcbind still runs (blocked by the firewall); `cockpit` + `dhcpv6-client` open in firewalld | Unused doors | Mask rpcbind, remove the unused services |
+
+**Make clients prove who they are:** the LLM suggested Kerberos for this. I don't know it well enough yet to
+use it, so I would study it before trusting it in production. From what I understand so far, it
+gives each client a tag so the server knows *who* it is, not just *where* it stands (its IP).
+That reminds me of 802.1X, which I know from networking: you must be identified before you get in.
 
 ## Repo-struktur
 ```
