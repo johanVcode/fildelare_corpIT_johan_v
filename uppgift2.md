@@ -151,7 +151,11 @@ identical. That proves the Vagrantfile alone is enough to rebuild the environmen
 - VirtualBox manual, `VBoxManage modifyvm` (network card types)
 
 ## LLM-användning
-- <!-- Johan: what came from the LLM here? e.g. explaining Vagrant syntax, the synced
-  folder / private key point. Virtio was your own idea (from Proxmox). -->
+- An LLM helped me understand the Vagrant syntax. Virtio was my own idea (from my Proxmox
+  homelab).
+- Honest note: I first missed that Vagrant stores private SSH keys inside `.vagrant/`. An LLM
+  reminded me, and explained that anything in the repo folder can end up on GitHub unless it's
+  ignored. That's why `.vagrant/` and key files are in `.gitignore`, and why the synced folder
+  is off. Lesson: check what a tool writes into the project folder before the first commit.
 - This document: drafted with the LLM from my own Vagrantfile, notes and reflections, then
   reviewed and edited by me.
