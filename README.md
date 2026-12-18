@@ -4,7 +4,7 @@
 > internal file share that only exists on the company's own server: one Oracle Linux NFS server,
 > two Linux clients, built with Vagrant and hardened step by step.
 
-**Video:** _[TODO: link]_ · **Slides (PDF):** _[TODO: filename]_
+**Video:** _[TODO: link]_ · **Slides (PDF):** [fildelaren-slides.pdf](fildelaren-slides.pdf)
 
 ## Översikt
 
