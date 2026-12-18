@@ -350,7 +350,7 @@ $ sudo ls -l /srv/nfs/share
 `coolfile_fromserver2.txt` is 10 bytes: the edit from vm102 landed on the server's disk.
 The old `coolfile_fromserver.txt` is kept on purpose as before/after evidence.
 
-The full demo (creating and moving files from all three machines) is shown in the video.
+The full demo (creating files from all three machines and seeing them everywhere) is shown in the video.
 
 ## Felsökning
 
