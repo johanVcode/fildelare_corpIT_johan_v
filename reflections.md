@@ -58,8 +58,8 @@
 - No provisioning in the Vagrantfile: it only builds machines, configuration belongs in Ansible.
   I want people to be able to run it when I'm gone without things breaking because someone
   ran it twice (idempotent).
-  
+
 ## LLM-användning
 - I used Claude as a sounding board: to test ideas, challenge my choices and explain
-  concepts. The decisions, commands and tests are my own. Where an LLM contributed
-  something more concrete, it is marked in that file.
+  concepts. I made the decisions and ran every command and test myself. Where an LLM
+  contributed something more concrete (an idea or a command), it is marked in that file.
