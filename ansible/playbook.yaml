@@ -1,14 +1,20 @@
 
 
 #my very first playbook
-- name: NFS shared folder
+- name: NFS servers
   hosts: servers
   become: true
   tasks:
-    - name: creates a shared NFS folder
+    #Required: NFS + firewall
+    - name: installing required packages
       ansible.builtin.dnf:
         name:
-          - nano
-          - nfs-utils
-          - tree
+        - nfs-utils
+        - firewalld
         state: present
+    #Turn on firewall on at every boot
+    - name: enabling firewalld
+      ansible.builtin.systemd_service:
+        name: firewalld
+        enabled: true
+        state: started
