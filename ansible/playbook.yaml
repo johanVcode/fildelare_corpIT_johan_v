@@ -1,1 +1,14 @@
+
+
 #my very first playbook
+- name: NFS shared folder
+  hosts: servers
+  become: true
+  tasks:
+    - name: creates a shared NFS folder
+      ansible.builtin.dnf:
+        name:
+          - nano
+          - nfs-utils
+          - tree
+        state: present
