@@ -1,5 +1,7 @@
 # Fildelaren, Uppgift 3: builds the NFS server + 2 clients from Uppgift 1.
-# Run:  ansible-playbook -i inventory.ini playbook.yaml
+# Ping:  ansible all -m ping -i inventory.ini
+# Check: ansible-playbook -i inventory.ini playbook.yaml --check --diff
+# Run:   ansible-playbook -i inventory.ini playbook.yaml
 # Safe: --check --diff first. Every task describes a STATE, so reruns change nothing.
 
 # ---------------------------------------------------------------- SERVER

@@ -23,10 +23,11 @@ I build something, I want it documented so well that even a blind person could r
   world-readable to Linux and SSH refuses them). The keys are never in the repo (`.gitignore`).
 - Each host key accepted once by hand (`ssh vagrant@<ip>` → yes).
 
-Test the connection:
+### Testa anslutningen
 ```
 ansible all -m ping -i inventory.ini
 ```
+![Ping pong on all 3 VMs](images/07-ansible-ping-inventory-vars.png)
 
 ## Inventory
 The inventory is the address book. INI format, because for a list of machines it is the easiest
@@ -90,6 +91,11 @@ ansible-playbook -i inventory.ini playbook.yaml                  # real run
 Before touching anything I saved a snapshot of all three hand-built VMs
 (`vagrant snapshot save v01_handbuilt`), so the teacher can still see the manual work.
 
+My first small playbook (packages only) proved idempotency early: the first run installed
+`tree` (`changed=1`), the second run changed nothing (`changed=0`).
+
+![First playbook: second run changed=0](images/05-ansible-ping-and-idempotent-run.png)
+
 The first dry run showed **one** difference: two comment lines in the exports file. I changed the
 playbook to match my hand-made file exactly. Result, against the hand-built VMs:
 
@@ -100,7 +106,7 @@ corpit-vm103-client : ok=4   changed=0  unreachable=0  failed=0  skipped=0
 ```
 `changed=0` everywhere = the playbook describes exactly what I built by hand.
 
-![PLAY RECAP, changed=0](images/[TODO-screenshot].png)
+![PLAY RECAP, changed=0](images/06-ansible-play-recap.png)
 
 ## Vad jag lärde mig
 - **Organize by job, not by machine.** My first idea was one file per VM (`host_vars/` with a
