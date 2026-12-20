@@ -59,6 +59,22 @@
   I want people to be able to run it when I'm gone without things breaking because someone
   ran it twice (idempotent).
 
+  ## Uppgift 3
+- My main lessons are in [uppgift3.md → Vad jag lärde mig](uppgift3.md#vad-jag-lärde-mig).
+- **`/srv`, not `/home`:** I first thought the share would be easier to find in the service
+  account's home folder. But `/home` is for people who log in, and deleting the account
+  (`userdel -r`) would delete the company's files with it. `/srv` is the standard (FHS) for data
+  a server offers. A team agreement only lives in the heads of the people who made it; a standard
+  is known by every new admin. Findability comes from documentation, not from bending the layout.
+- **No automatic updates on the NFS server:** the whole office depends on it. Updates should be a
+  decision, run in a planned window and tested first, which is why `upgrade.yaml` is kept separate
+  from the config playbook.
+- **The downside of Ansible:** it is just as fast at being wrong. One bad line hits every machine
+  at once. That's why I always ran `--check --diff` first, and why the control node (which holds
+  the SSH keys to every server) needs to be protected like the keys to the building.
+- **Loops are my next step.** I understand what my playbook does, but I want to master `loop:`
+  properly before I use it on my own.
+
 ## LLM-användning
 - I used Claude as a sounding board: to test ideas, challenge my choices and explain
   concepts. I made the decisions and ran every command and test myself. Where an LLM
