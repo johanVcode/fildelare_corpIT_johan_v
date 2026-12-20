@@ -1,0 +1,7 @@
+
+
+# Placeholder: planned playbook for deliberate updates (dnf name "*", state latest, reboot if needed).
+# Not built yet (deadline). Kept separate from playbook.yaml on purpose: updates are a decision.
+#
+# Status: this is Future Johan's problem. 
+# ¯\_(ツ)_/¯

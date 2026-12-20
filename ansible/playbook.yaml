@@ -47,7 +47,9 @@
         group: nfsshare
         mode: "2770"
 
-    # Only NFS 4.1/4.2: v3 needs extra ports, v4.0 is outdated, no RDMA hardware.
+      # Only NFS 4.1/4.2: v3 needs extra ports, v4.0 is outdated, no RDMA hardware.
+      # Written with Claude guiding me, since I don't fully understand loops yet.
+      # A loop runs the same task once per item, with {{ item }} replaced by each value in the list.
     - name: Turn off NFS v3, v4.0 and RDMA in /etc/nfs.conf
       community.general.ini_file:
         path: /etc/nfs.conf
@@ -96,6 +98,9 @@
       register: zone
 
     # A brand-new zone only becomes live after a reload (only runs on a fresh VM).
+    # I thought a reload wasn't needed, but Claude suggested it anyway.
+    # Everything below this line was written by an LLM (Claude Code), because I was
+    # short on time and wanted to show my teacher the playbook before 23:59.
     - name: Reload firewalld if the zone was just created
       ansible.builtin.command: firewall-cmd --reload
       when: zone.changed
