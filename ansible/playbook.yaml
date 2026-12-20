@@ -1,20 +1,158 @@
+# Fildelaren, Uppgift 3: builds the NFS server + 2 clients from Uppgift 1.
+# Run:  ansible-playbook -i inventory.ini playbook.yaml
+# Safe: --check --diff first. Every task describes a STATE, so reruns change nothing.
 
-
-#my very first playbook
-- name: NFS servers
+# ---------------------------------------------------------------- SERVER
+- name: NFS server
   hosts: servers
   become: true
+
   tasks:
-    #Required: NFS + firewall
-    - name: installing required packages
+    # Required: NFS itself + the firewall we configure.
+    - name: Install required packages
       ansible.builtin.dnf:
         name:
-        - nfs-utils
-        - firewalld
+          - nfs-utils
+          - firewalld
         state: present
-    #Turn on firewall on at every boot
-    - name: enabling firewalld
+
+    - name: Enable and start firewalld
       ansible.builtin.systemd_service:
         name: firewalld
         enabled: true
         state: started
+
+    # Service account: every client user is squashed to this one (UID/GID 996).
+    - name: nfsshare group exists (GID 996)
+      ansible.builtin.group:
+        name: nfsshare
+        gid: 996
+        system: true
+
+    - name: nfsshare user exists (UID 996, no login, no home)
+      ansible.builtin.user:
+        name: nfsshare
+        uid: 996
+        group: nfsshare
+        shell: /sbin/nologin
+        create_home: false
+        system: true
+
+    # 2770: owner + group rw, others nothing. Setgid (2) = new files get group nfsshare.
+    - name: Share folder exists, owned by nfsshare, mode 2770
+      ansible.builtin.file:
+        path: /srv/nfs/share
+        state: directory
+        owner: nfsshare
+        group: nfsshare
+        mode: "2770"
+
+    # Only NFS 4.1/4.2: v3 needs extra ports, v4.0 is outdated, no RDMA hardware.
+    - name: Turn off NFS v3, v4.0 and RDMA in /etc/nfs.conf
+      community.general.ini_file:
+        path: /etc/nfs.conf
+        section: nfsd
+        option: "{{ item }}"
+        value: "n"
+        no_extra_spaces: true
+      loop:
+        - vers3
+        - vers4.0
+        - rdma
+      notify: Restart nfs-server
+
+    # The guest list: one line per client, all users squashed to nfsshare.
+    - name: Export the share to the two clients
+      ansible.builtin.copy:
+        dest: /etc/exports.d/10-corpit-clients.exports
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          # Shared company folder (CorpIT)
+          # all client users are squashed to nfsshare (UID/GID 996)
+
+          ### Who may connect ###
+
+          # 192.168.56.12 corpit-vm102-client
+          /srv/nfs/share 192.168.56.12(rw,sync,all_squash,anonuid=996,anongid=996,no_subtree_check)
+
+          # 192.168.56.13 corpit-vm103-client
+          /srv/nfs/share 192.168.56.13(rw,sync,all_squash,anonuid=996,anongid=996,no_subtree_check)
+      notify: Reload exports
+
+    - name: Enable and start nfs-server
+      ansible.builtin.systemd_service:
+        name: nfs-server
+        enabled: true
+        state: started
+
+    # Firewall = first lock. Only the two clients may reach NFS (TCP 2049).
+    - name: Firewall zone nfs-clients exists
+      ansible.posix.firewalld:
+        zone: nfs-clients
+        state: present
+        permanent: true
+      register: zone
+
+    # A brand-new zone only becomes live after a reload (only runs on a fresh VM).
+    - name: Reload firewalld if the zone was just created
+      ansible.builtin.command: firewall-cmd --reload
+      when: zone.changed
+
+    - name: Clients are sources in nfs-clients
+      ansible.posix.firewalld:
+        zone: nfs-clients
+        source: "{{ item }}"
+        state: enabled
+        permanent: true
+        immediate: true
+      loop:
+        - 192.168.56.12/32
+        - 192.168.56.13/32
+
+    - name: nfs service is open in nfs-clients
+      ansible.posix.firewalld:
+        zone: nfs-clients
+        service: nfs
+        state: enabled
+        permanent: true
+        immediate: true
+
+  # Handlers run once at the end, and only if a task above reported "changed".
+  handlers:
+    - name: Restart nfs-server
+      ansible.builtin.systemd_service:
+        name: nfs-server
+        state: restarted
+
+    - name: Reload exports
+      ansible.builtin.command: exportfs -ra
+
+# ---------------------------------------------------------------- CLIENTS
+- name: NFS clients
+  hosts: clients
+  become: true
+
+  tasks:
+    - name: Install required packages
+      ansible.builtin.dnf:
+        name:
+          - nfs-utils
+          - firewalld
+        state: present
+
+    - name: Enable and start firewalld
+      ansible.builtin.systemd_service:
+        name: firewalld
+        enabled: true
+        state: started
+
+    # state: mounted = create the mount point + write the fstab line + mount it now.
+    - name: Share is mounted at /mnt/nfs/share (and in fstab)
+      ansible.posix.mount:
+        path: /mnt/nfs/share
+        src: 192.168.56.11:/srv/nfs/share
+        fstype: nfs
+        opts: vers=4.2,nosuid,nodev,noexec,_netdev,nofail
+        state: mounted
