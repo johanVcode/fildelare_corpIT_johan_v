@@ -34,6 +34,12 @@
 - **What I learned about learning:** guides tell you what to type; man pages and docs tell you what
   exists and let you choose. I want to understand the whole chain before running a command, then
   repeat it until it sticks. I did vm103 mostly from memory.
+- **Info leak I spotted myself:** even "access denied" tells an attacker the server exists.
+  firewalld's default answers with REJECT; DROP stays silent. Outside the task, noted for
+  production.
+- **`vers=4.2` pinned on the clients:** the server allows 4.1 for older clients, but my clients
+  ask for 4.2, so they fail loudly instead of quietly falling back to an older version.
+
 
 ## Uppgift 2
 - I picked virtIO for the network card because the VM knows it's virtual and talks
