@@ -65,7 +65,7 @@
   I want people to be able to run it when I'm gone without things breaking because someone
   ran it twice (idempotent).
 
-  ## Uppgift 3
+## Uppgift 3
 - My main lessons are in [uppgift3.md → Vad jag lärde mig](uppgift3.md#vad-jag-lärde-mig).
 - **`/srv`, not `/home`:** I first thought the share would be easier to find in the service
   account's home folder. But `/home` is for people who log in, and deleting the account
