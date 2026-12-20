@@ -30,7 +30,7 @@ saved on one client is on the server's disk, so the other client sees it right a
 | [0](reflections.md) | Repo, `.gitignore`, reflections | ✅ |
 | [1](uppgift1.md) | NFS server + 2 Linux clients, by hand | ✅ |
 | [2](uppgift2.md) | 3 VMs with Vagrant | ✅ |
-| [3](uppgift3.md) | Ansible (bonus) | _[TODO]_ |
+| [3](uppgift3.md) | Ansible (bonus) | ✅ |
 | [4](uppgift4.md) | Samba to Windows (bonus) | _[TODO]_ |
 
 ## Snabbstart
